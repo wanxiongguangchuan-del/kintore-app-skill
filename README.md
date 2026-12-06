@@ -12,7 +12,7 @@ Claude Code に「筋トレアプリを作って」と頼むだけで、**3D の
 Claude Code を開いて、次の2行を1行ずつ入れます。
 
 ```
-/plugin marketplace add <このリポジトリの owner>/<リポジトリ名>
+/plugin marketplace add wanxiongguangchuan-del/kintore-app-skill
 /plugin install kintore-app@kintore-app
 ```
 
