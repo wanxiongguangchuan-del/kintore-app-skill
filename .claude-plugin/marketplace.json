@@ -1,0 +1,7 @@
+{
+  "name": "kintore-app",
+  "owner": { "name": "kintore-app" },
+  "plugins": [
+    { "name": "kintore-app", "source": "./", "description": "3D のお手本アニメつき筋トレ記録アプリを作るスキル" }
+  ]
+}

@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0f12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="筋トレ種目">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>筋トレ種目</title>
+<style>
+:root{--bg:#0d0f12;--card:#171a1f;--card2:#20242b;--line:#2b3038;--text:#eef1f5;--muted:#8d95a3;--accent:#4ea1ff;--accent2:#2a5f99;--good:#3ddc84;--danger:#ff5d5d;--yt:#ff3b30;--safe-b:env(safe-area-inset-bottom);--safe-t:env(safe-area-inset-top)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;font-size:17px;line-height:1.55}
+body{touch-action:manipulation}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+input,select,textarea{font-size:17px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%;min-height:50px}
+h1,h2{margin:0;line-height:1.3}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+#app{max-width:560px;margin:0 auto;padding:calc(12px + var(--safe-t)) 14px calc(30px + var(--safe-b))}
+.title{font-size:26px;font-weight:900;margin:6px 2px 12px}
+/* 下のタブ */
+body.tabs #app{padding-bottom:calc(90px + var(--safe-b))}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;background:rgba(13,15,18,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 10px calc(6px + var(--safe-b))}
+.tabbar a{flex:1;max-width:200px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:var(--muted);font-size:12px;font-weight:800;text-decoration:none;border-radius:12px}
+.tabbar a span{font-size:22px;line-height:1}
+.tabbar a.on{color:var(--accent)}
+/* メモ */
+.note{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;color:var(--text)}
+.note b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note .sub{display:block;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.note-ed{width:100%;min-height:calc(100vh - 170px);background:transparent;border:0;outline:0;color:var(--text);font-size:18px;line-height:1.6;resize:none;padding:4px 2px}
+.note-date{text-align:center;font-size:12px;color:var(--muted);margin:4px 0 6px}
+.search{margin-bottom:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:46px;padding:0 18px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-weight:800;font-size:16px;white-space:nowrap}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#05121f}
+.check{display:flex;align-items:center;gap:10px;min-height:46px;font-weight:700;font-size:15px}
+.check input{width:24px;height:24px;min-height:0}
+.part-h{font-size:20px;font-weight:900;margin:18px 2px 2px}
+.sub-h{font-size:14px;font-weight:800;color:var(--accent);margin:12px 2px 6px}
+.exrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;margin-bottom:8px}
+.exrow:active{background:var(--card2)}
+.thumb{flex:none;width:76px;height:76px;border-radius:12px;object-fit:cover;background:var(--card2);display:block}
+.thumb.none{display:flex;align-items:center;justify-content:center;font-size:30px}
+.exrow .t{flex:1;min-width:0}
+.exrow b{display:block;font-size:18px;line-height:1.3}
+.exrow .memo{display:block;font-size:13px;color:var(--good);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exrow .arrow{color:var(--muted);font-size:22px;padding-right:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 16px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font-weight:800;text-decoration:none;color:var(--text)}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#05121f}
+.grid3 .btn{padding:0 8px;font-size:15px;white-space:nowrap}
+.btn-yt{background:var(--yt);border-color:var(--yt);color:#fff}
+.btn-danger{color:var(--danger)}
+.block{width:100%}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
+.card h2{font-size:17px;font-weight:900;margin-bottom:8px}
+.badge{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--muted);margin:0 4px 4px 0}
+
+/* 種目のページ */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:10px;margin:-12px -14px 10px;padding:calc(10px + var(--safe-t)) 14px 10px;border-bottom:1px solid var(--line)}
+.top .btn{min-height:46px;padding:0 14px;font-size:16px}
+.top b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.demo{position:relative;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:3/2}
+.demo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.demo.vid{aspect-ratio:1/1;background:#0a0a0b}
+.slide .demo.vid video{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;border-radius:0}
+.demo .lbl{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px}
+.demo.mine{aspect-ratio:auto;background:var(--card2)}
+.demo.mine img{position:static;display:block;height:auto;max-height:70vh;object-fit:contain}
+.demo.none{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;color:var(--muted);background:var(--card);padding:20px;text-align:center}
+.slides{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;align-items:center;margin:0 -14px;padding:0 14px}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;position:relative}
+.slide video{display:block;width:100%;max-height:68vh;background:#000;border-radius:18px}
+.slide .vdel{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:12px;background:rgba(0,0,0,.6);font-size:20px}
+.slide .vname{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.addv{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;aspect-ratio:3/2;border:2px dashed var(--line);border-radius:18px;color:var(--muted);font-weight:800}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:8px;min-height:8px}
+.dots i{width:8px;height:8px;border-radius:99px;background:var(--line)}
+.dots i.on{background:var(--accent);width:20px}
+.stp{display:grid;grid-template-columns:52px 1fr 52px;gap:6px;align-items:center}
+.stp button{height:56px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font-size:26px;font-weight:800}
+.stp input{text-align:center;font-size:24px;font-weight:900;border:0;background:transparent;padding:0}
+.log{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.log b{font-size:17px}
+.last{display:block;font-size:13px;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+details summary{cursor:pointer;font-weight:800;font-size:15px;color:var(--muted);padding:8px 0}
+.ex-name{font-size:30px;font-weight:900;margin:14px 0 6px}
+.tips{margin:0;padding-left:20px;font-size:16px;color:#d4d9e1}
+.tips li{margin:3px 0}
+textarea.memo{min-height:170px;font-size:17px;line-height:1.6;resize:vertical}
+.saved{font-size:13px;color:var(--good);height:18px;margin-top:4px}
+.field{margin-bottom:12px}
+.field label,.flabel{display:block;font-size:14px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.toast{position:fixed;left:50%;top:calc(18px + var(--safe-t));transform:translateX(-50%);z-index:100;background:var(--card2);border:1px solid var(--line);padding:12px 20px;border-radius:999px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.5);white-space:nowrap}
+.credit{font-size:12px;color:var(--muted);margin-top:18px;text-align:center}
+.credit a{color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav class="tabbar" id="tabbar" style="display:none"></nav>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<input type="file" id="photoFile" accept="image/*" hidden>
+<input type="file" id="videoFile" accept="video/*" multiple hidden>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-5);
+const clone = o => JSON.parse(JSON.stringify(o));
+const num = (v, d = 0) => { const n = parseFloat(String(v).normalize('NFKC').replace(/[^\d.\-]/g, '')); return Number.isFinite(n) ? n : d; };
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+
+/* ===== 部位 ===== */
+const PARTS = {
+  chest:    { n: '胸',   subs: { upper: '上部', mid: '中部', lower: '下部' } },
+  shoulder: { n: '肩',   subs: { front: '前部', side: '中部（横）', rear: '後部' } },
+  arm:      { n: '腕',   subs: { bi: '上腕二頭筋', tri: '上腕三頭筋', fore: '前腕' } },
+  back:     { n: '背中', subs: { lat: '広がり（広背筋）', thick: '厚み（僧帽筋・中部）', low: '下部' } },
+  abs:      { n: '腹筋', subs: { upper: '上部', lower: '下部', side: '横（腹斜筋）' } },
+  leg:      { n: '脚',   subs: { quad: '太ももの前', ham: 'もも裏', glute: 'お尻', calf: 'ふくらはぎ', shin: 'すね' } },
+};
+const PLACE = { gym: 'ジム', home: '自宅' };
+
+/* ===== 種目（初めから入っているもの） =====
+   X(id, 部位, 細かい部位, 名前, 場所 g=ジム h=自宅 gh=両方, セット, 回数の下限, 上限, 休憩秒, 重さの刻み, コツ, {bw:自重, unit}) */
+function X(id, part, sub, n, pl, sets, rmin, rmax, rest, step, tips, o = {}) {
+  return { id, part, sub, n, pl: pl === 'gh' ? ['gym', 'home'] : pl === 'h' ? ['home'] : ['gym'], sets, rmin, rmax, rest, step, tips, bw: !!o.bw, unit: o.unit || '回' };
+}
+const DEFAULT_EX = [
+  // 胸
+  X('incline-bp', 'chest', 'upper', 'インクラインベンチプレス', 'g', 4, 6, 10, 120, 2.5, ['ベンチの角度は30度くらい', '鎖骨の下あたりに下ろす', '肩甲骨を寄せて、肩をすくめない']),
+  X('incline-db', 'chest', 'upper', 'インクラインダンベルプレス', 'g', 3, 8, 12, 90, 1, ['角度30度、ひじは体から45度くらい', '胸の横まで、ゆっくり下ろす', '上で胸を寄せる意識']),
+  X('cable-fly', 'chest', 'upper', 'ケーブルフライ（下から上）', 'g', 3, 12, 15, 60, 2.5, ['滑車を下にセットする', '下から斜め上へすくい上げる', '上で胸の上部をギュッと寄せる']),
+  X('decline-pushup', 'chest', 'upper', '足上げ腕立て伏せ', 'h', 3, 10, 20, 60, 2.5, ['足を椅子やベッドに乗せる', '頭からかかとまで一直線', '胸の上部に効かせる'], { bw: true }),
+  X('bench', 'chest', 'mid', 'ベンチプレス', 'g', 4, 6, 10, 120, 2.5, ['肩甲骨を寄せて下げ、胸を張る', 'みぞおちの少し上に下ろす', '足で床を押し、お尻はつけたまま']),
+  X('smith-bench', 'chest', 'mid', 'スミスマシンベンチプレス', 'g', 4, 6, 10, 120, 2.5, ['バーの軌道が決まっているので胸に集中できる', 'みぞおちの少し上に下ろす', '肩甲骨を寄せて胸を張る']),
+  X('db-press', 'chest', 'mid', 'ダンベルプレス', 'g', 3, 8, 12, 90, 1, ['肩甲骨を寄せたまま動かす', '深く下ろして胸を伸ばす', '手首をまっすぐ立てる']),
+  X('db-fly', 'chest', 'mid', 'ダンベルフライ', 'g', 3, 10, 15, 60, 1, ['ひじは軽く曲げたまま固定', '胸が伸びるところまで開く', '重さより、伸びと寄せ']),
+  X('pec-fly', 'chest', 'mid', 'ペックフライ（マシン）', 'g', 3, 10, 15, 60, 2.5, ['胸を張り、肩を前に出さない', '抱きしめるように寄せる', '戻すときもゆっくり']),
+  X('pushup', 'chest', 'mid', '腕立て伏せ', 'gh', 3, 10, 20, 60, 2.5, ['手は肩幅より少し広く', '体を一直線にキープ', '胸が床に近づくまで下ろす'], { bw: true }),
+  X('dips', 'chest', 'lower', 'ディップス', 'g', 3, 6, 12, 90, 2.5, ['体を少し前に倒すと胸に効く', '肩が痛まない深さまで', '反動を使わず、ゆっくり下ろす'], { bw: true }),
+  X('cable-cross', 'chest', 'lower', 'ケーブルクロスオーバー', 'g', 3, 12, 15, 60, 2.5, ['上から斜め下へ引く', 'ひじは軽く曲げて固定', '最後に手を合わせてギュッと寄せる']),
+  // 肩
+  X('db-sp', 'shoulder', 'front', 'ダンベルショルダープレス', 'gh', 3, 8, 12, 90, 1, ['座って背中を背もたれにつける', '耳の横から頭の上へ押し上げる', '腰を反らしすぎない']),
+  X('bb-sp', 'shoulder', 'front', 'バーベルショルダープレス', 'g', 3, 6, 10, 120, 2.5, ['お尻とお腹に力を入れて立つ', 'バーは顔の前をまっすぐ上へ', '上げきったら頭をバーの下へ']),
+  X('front-raise', 'shoulder', 'front', 'フロントレイズ', 'gh', 2, 10, 15, 60, 1, ['腕は肩の高さまで', '体を揺らさない', 'ゆっくり下ろす']),
+  X('pike-pushup', 'shoulder', 'front', 'パイクプッシュアップ', 'h', 3, 8, 15, 60, 2.5, ['お尻を高く上げて「へ」の字に', '頭を手の間へ下ろす', '肩の前と横に効く'], { bw: true }),
+  X('side-raise', 'shoulder', 'side', 'サイドレイズ', 'gh', 4, 12, 20, 60, 1, ['軽い重さで、ひじから上げる', '肩の高さで止める（すくめない）', '下ろすときは2〜3秒かける']),
+  X('cable-side', 'shoulder', 'side', 'ケーブルサイドレイズ', 'g', 3, 12, 20, 60, 2.5, ['体の前を通して横へ上げる', '肩をすくめない', '片方ずつ行うと、より効かせやすい']),
+  X('incline-side', 'shoulder', 'side', 'インクラインサイドレイズ', 'g', 3, 12, 20, 60, 1, ['インクラインベンチに胸をつける', '小指側から横へ上げる', '反動が使えないので軽めの重さで']),
+  X('rear-raise', 'shoulder', 'rear', 'リアレイズ', 'gh', 3, 12, 20, 60, 1, ['前に倒れて胸を太ももに近づける', '小指側から横へ開く', '軽めの重さで丁寧に']),
+  X('face-pull', 'shoulder', 'rear', 'フェイスプル', 'g', 3, 12, 15, 60, 2.5, ['ロープを顔の高さへ引く', 'ひじを高く、外へ開く', '肩の後ろで引く意識']),
+  X('rear-fly', 'shoulder', 'rear', 'リアデルトフライ（マシン）', 'g', 3, 12, 15, 60, 2.5, ['胸をパッドにつける', '腕を大きく後ろへ開く', '片方ずつ行ってもよい']),
+  // 腕
+  X('bb-curl', 'arm', 'bi', 'バーベルカール', 'g', 3, 8, 12, 75, 2.5, ['ひじを体の横で固定', '反動で上げない', '下ろすときもゆっくり']),
+  X('db-curl', 'arm', 'bi', 'ダンベルカール', 'gh', 3, 8, 12, 60, 1, ['手のひらを上に返しながら上げる', 'ひじを前後に動かさない', '上で力こぶをギュッと縮める']),
+  X('incline-curl', 'arm', 'bi', 'インクラインカール', 'g', 3, 10, 12, 60, 1, ['ベンチを45〜60度にする', '腕を伸ばしきってから曲げる', '肩を前に出さない']),
+  X('pushdown', 'arm', 'tri', 'プッシュダウン', 'g', 3, 10, 15, 60, 2.5, ['ひじを体の横で固定', '下で腕を伸ばしきる', '上体を倒しすぎない']),
+  X('cable-french', 'arm', 'tri', 'ケーブルフレンチプレス', 'g', 3, 10, 15, 60, 2.5, ['片手で持ち、ひじを頭の横で固定', '頭の後ろから天井へ伸ばす', '左右それぞれ行う']),
+  X('lying-ext', 'arm', 'tri', 'ライイングエクステンション', 'g', 3, 8, 12, 75, 2.5, ['ベンチにあお向けで腕を立てる', 'ひじを固定して額の方へ下ろす', 'ひじを外に開かない']),
+  X('cable-oh', 'arm', 'tri', 'ケーブルオーバーヘッドエクステンション', 'g', 3, 10, 15, 60, 2.5, ['滑車に背を向けて立つ', 'ひじを耳の横で固定', '頭の上へまっすぐ伸ばす']),
+  X('cable-lean-oh', 'arm', 'tri', 'ケーブルリーニングオーバーヘッドエクステンション', 'g', 3, 10, 15, 60, 2.5, ['滑車を高くして背を向ける', '体を前に倒し、ひじを前に向ける', '腕の裏が伸びるところまで戻す']),
+  X('oh-ext', 'arm', 'tri', 'オーバーヘッドエクステンション', 'gh', 3, 10, 15, 60, 1, ['ひじを天井に向けて固定', '頭の後ろへ深く下ろす', 'ひじを外に開かない']),
+  X('cg-bench', 'arm', 'tri', 'ナローベンチプレス', 'g', 3, 6, 10, 90, 2.5, ['手幅は肩幅くらい', 'ひじを体に近づけて下ろす', '腕の裏で押し上げる']),
+  X('bench-dips', 'arm', 'tri', '椅子ディップス', 'h', 3, 10, 20, 60, 2.5, ['椅子のふちに手をつく', 'ひじが90度くらいまで下ろす', '肩が痛ければ浅く'], { bw: true }),
+  X('hammer', 'arm', 'fore', 'ハンマーカール', 'gh', 3, 10, 12, 60, 1, ['親指を上にしたまま上げる', 'ひじを固定', '前腕と腕の外側に効く']),
+  X('wrist-curl', 'arm', 'fore', 'リストカール', 'gh', 2, 15, 20, 45, 1, ['前腕を太ももに乗せる', '手首だけを動かす', '軽い重さで回数多く']),
+  X('cable-wrist', 'arm', 'fore', 'ケーブルリストカール', 'g', 2, 15, 20, 45, 2.5, ['前腕を太ももに乗せる', '手首だけを動かす', 'ケーブルで最後まで負荷が抜けない']),
+  X('reverse-curl', 'arm', 'fore', 'リバースカール', 'g', 3, 10, 15, 60, 2.5, ['手の甲を上にして握る', 'ひじを体の横で固定', '前腕の外側に効く']),
+  // 背中
+  X('pullup', 'back', 'lat', '懸垂（チンニング）', 'g', 3, 5, 10, 120, 2.5, ['肩幅より広めに握る', '胸をバーに近づけるように引く', '肩を下げてから引き始める'], { bw: true }),
+  X('lat-pd', 'back', 'lat', 'ラットプルダウン', 'g', 3, 8, 12, 90, 2.5, ['胸を張って、鎖骨の前へ引く', 'ひじを脇腹へ下ろす意識', '体を後ろに倒しすぎない']),
+  X('sa-pd', 'back', 'lat', 'ストレートアームプルダウン', 'g', 3, 12, 15, 60, 2.5, ['腕を伸ばしたまま弧を描く', '脇の下で引く', '反動を使わない']),
+  X('bb-row', 'back', 'thick', 'ベントオーバーロー', 'g', 3, 6, 10, 120, 2.5, ['上体を45度くらいに倒す', 'おへそに向かって引く', '背中を丸めない']),
+  X('cable-row', 'back', 'thick', 'シーテッドロー', 'g', 3, 8, 12, 90, 2.5, ['胸を張って座る', 'ひじを後ろへ引き、肩甲骨を寄せる', '戻すとき背中を丸めない']),
+  X('db-row', 'back', 'thick', 'ワンハンドローイング', 'gh', 3, 8, 12, 75, 1, ['片手と片ひざを台につく', 'ダンベルを腰のほうへ引く', '肩をすくめない']),
+  X('cs-row', 'back', 'thick', 'チェストサポーテッドロウ', 'g', 3, 8, 12, 90, 1, ['インクラインベンチに胸をつける', 'ひじを後ろへ引き、肩甲骨を寄せる', '胸がパッドから離れないように']),
+  X('shrug', 'back', 'thick', 'シュラッグ', 'gh', 3, 10, 15, 60, 2, ['肩を耳に近づけるように上げる', '上で1秒止める', '首を回さない']),
+  X('back-ext', 'back', 'low', 'バックエクステンション', 'g', 3, 10, 15, 60, 2.5, ['腰を反らしすぎない', 'お尻と背中の下で上げる', 'ゆっくり下ろす'], { bw: true }),
+  X('deadlift', 'back', 'low', 'デッドリフト', 'g', 3, 5, 8, 150, 2.5, ['背中をまっすぐ保つ（丸めない）', 'バーをすねの近くに沿わせる', '重さよりフォームが先']),
+  X('superman', 'back', 'low', 'スーパーマン', 'h', 3, 10, 15, 45, 0, ['うつ伏せで手足を同時に上げる', '上で2秒止める', '腰が痛ければ小さく'], { bw: true }),
+  // 腹筋
+  X('crunch', 'abs', 'upper', 'クランチ', 'gh', 3, 15, 20, 45, 0, ['おへそをのぞきこむように丸める', '腰は床につけたまま', '反動で起き上がらない'], { bw: true }),
+  X('cable-crunch', 'abs', 'upper', 'ケーブルクランチ', 'g', 3, 10, 15, 60, 2.5, ['ひざ立ちでロープを頭の横に', 'おへそに向かって丸める', '腕ではなくお腹で引く']),
+  X('ab-roller', 'abs', 'upper', 'アブローラー', 'gh', 3, 8, 15, 60, 0, ['ひざをついて始める', '腰を反らさず、お腹を丸めたまま', '戻れるところまで転がす'], { bw: true }),
+  X('leg-raise', 'abs', 'lower', 'レッグレイズ', 'gh', 3, 10, 15, 60, 0, ['腰を床につけたまま', '脚はゆっくり下ろす', 'お尻が少し浮くまで上げる'], { bw: true }),
+  X('hanging-lr', 'abs', 'lower', 'ハンギングレッグレイズ', 'g', 3, 8, 15, 75, 0, ['体を振らない', '骨盤を丸めるように上げる', 'ゆっくり下ろす'], { bw: true }),
+  X('russian', 'abs', 'side', 'ロシアンツイスト', 'gh', 3, 16, 24, 45, 1, ['上体を少し後ろに倒す', '肩から体をひねる', '呼吸を止めない'], { bw: true }),
+  X('side-plank', 'abs', 'side', 'サイドプランク', 'gh', 2, 30, 60, 45, 0, ['頭からかかとまで一直線', 'お尻を下げない', '左右それぞれ行う'], { bw: true, unit: '秒' }),
+  // 脚
+  X('squat', 'leg', 'quad', 'スクワット', 'g', 4, 6, 10, 150, 2.5, ['足は肩幅、つま先は少し外', '太ももが床と平行になるまで', 'ひざとつま先の向きをそろえる']),
+  X('leg-press', 'leg', 'quad', 'レッグプレス', 'g', 3, 10, 15, 90, 5, ['足は肩幅で台の中央', 'ひざが内に入らないように', '伸ばしきってひざをロックしない']),
+  X('leg-ext', 'leg', 'quad', 'レッグエクステンション', 'g', 3, 12, 15, 60, 2.5, ['ひざと機械の軸を合わせる', '上で1秒止める', 'ゆっくり下ろす']),
+  X('hack-squat', 'leg', 'quad', 'ハックスクワット', 'g', 3, 8, 12, 120, 5, ['背中をパッドにつける', '太ももが平行になるまで下ろす', 'ひざとつま先の向きをそろえる']),
+  X('goblet', 'leg', 'quad', 'ゴブレットスクワット', 'gh', 3, 10, 15, 75, 1, ['ダンベルを胸の前で持つ', '背すじを伸ばして深くしゃがむ', 'かかとを浮かせない']),
+  X('bulgarian', 'leg', 'glute', 'ブルガリアンスクワット', 'gh', 3, 8, 12, 90, 1, ['後ろ足を台に乗せる', '前足のかかとで押し上げる', '上体を少し前に倒すとお尻に効く']),
+  X('rdl', 'leg', 'ham', 'ルーマニアンデッドリフト', 'g', 3, 8, 12, 120, 2.5, ['ひざは軽く曲げて固定', 'お尻を後ろに引きながら倒す', 'もも裏が伸びるところまで']),
+  X('leg-curl', 'leg', 'ham', 'レッグカール', 'g', 3, 10, 15, 60, 2.5, ['ひざと機械の軸を合わせる', 'かかとをお尻に近づける', '戻すときもゆっくり']),
+  X('hip-thrust', 'leg', 'glute', 'ヒップスラスト', 'g', 3, 8, 12, 90, 2.5, ['肩甲骨の下をベンチにつける', 'あごを引いてお尻を上げる', '上でお尻をギュッと締める']),
+  X('glute-bridge', 'leg', 'glute', 'ヒップリフト', 'h', 3, 15, 20, 60, 0, ['あお向けでひざを立てる', 'かかとで床を押して上げる', '上で2秒止める'], { bw: true }),
+  X('calf', 'leg', 'calf', 'カーフレイズ', 'gh', 4, 12, 20, 45, 2.5, ['段差でかかとを深く下ろす', 'つま先立ちで上で1秒止める', '反動を使わない']),
+  X('calf-press', 'leg', 'calf', 'カーフプレス', 'g', 4, 12, 20, 45, 5, ['レッグプレスの台につま先だけ乗せる', 'かかとを深く下ろして伸ばす', 'つま先で押して1秒止める']),
+  X('toe-raise', 'leg', 'shin', 'トゥレイズ', 'gh', 3, 15, 25, 45, 0, ['壁に背中をつけて立つ', 'つま先を上げてすねを縮める', 'ゆっくり下ろす'], { bw: true }),
+];
+
+
+// お手本のアニメ（Blender で作った動画 demo/<id>.mp4 と静止画 demo/<id>.jpg）は、初めから入っている種目にある
+const hasImg = e => DEFAULT_EX.some(d => d.id === e.id);
+
+/* ===== 保存（前の版で足した種目も、そのまま読む） ===== */
+const KEY = 'kintore.v1';
+function fresh() { return { v: 2, place: 'gym', exercises: clone(DEFAULT_EX), lastBackup: 0 }; }
+function migrate(o) {
+  const s = fresh();
+  if (!o || typeof o !== 'object') return s;
+  if (Array.isArray(o.exercises) && o.exercises.length) s.exercises = o.exercises;
+  s.place = 'gym'; // すべてジムで行う
+  s.lastBackup = o.lastBackup || 0;
+  for (const k of Object.keys(o)) if (!(k in s)) s[k] = o[k]; // 前の版のデータ（記録など）は消さずに残す
+  // あとから増えた種目だけを足す（自分で消した種目は戻さない）
+  const added2612 = ['smith-bench','cable-fly','incline-side','cs-row','ab-roller','lying-ext','cable-oh','cable-lean-oh','cable-french','cable-wrist','reverse-curl','hack-squat','calf-press'];
+  const known = new Set(s.knownDefaults || DEFAULT_EX.map(d => d.id).filter(id => !added2612.includes(id)));
+  for (const d of DEFAULT_EX) if (!known.has(d.id) && !s.exercises.some(e => e.id === d.id)) s.exercises.push(clone(d));
+  for (const e of s.exercises) { e.tips = []; if (e.id === 'ab-roller') e.pl = ['gym', 'home']; }
+  s.knownDefaults = DEFAULT_EX.map(d => d.id);
+  return s;
+}
+let S = (() => { try { const t = localStorage.getItem(KEY); return migrate(t ? JSON.parse(t) : null); } catch { return fresh(); } })();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch { toast('保存できませんでした（容量がいっぱいかも）'); return false; } }
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+const ui = { part: 'all', onlyMine: true, q: '', listScroll: 0 };
+const exById = id => S.exercises.find(e => e.id === id);
+const canDo = e => e.pl.includes(S.place);
+const repText = e => `${e.rmin}〜${e.rmax}${e.unit || '回'}`;
+const thumbSrc = e => (e.photo ? e.photo : hasImg(e) ? `demo/${e.id}.jpg` : '');
+function toast(t, ms = 1800) { document.querySelectorAll('.toast').forEach(x => x.remove()); const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), ms); }
+
+/* ===== 動画の保存先（大きいので IndexedDB というスマホの中の別の箱に入れる） ===== */
+const VDB = (() => {
+  let p;
+  const open = () => p || (p = new Promise((ok, ng) => {
+    const r = indexedDB.open('kintore-media', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('videos', { keyPath: 'id' }).createIndex('exId', 'exId');
+    r.onsuccess = () => ok(r.result); r.onerror = () => ng(r.error);
+  }));
+  const run = async (mode, fn) => { const db = await open(); return new Promise((ok, ng) => { const t = db.transaction('videos', mode); const q = fn(t.objectStore('videos')); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => ng(t.error); }); };
+  return { put: v => run('readwrite', s => s.put(v)), del: id => run('readwrite', s => s.delete(id)), list: exId => run('readonly', s => s.index('exId').getAll(exId)) };
+})();
+let vUrls = [];
+
+/* ===== 記録 ===== */
+const md = d => { const [y, m, dd] = d.split('-').map(Number); return `${m}/${dd}（${'日月火水木金土'[new Date(y, m - 1, dd).getDay()]}）`; };
+const logText = l => `${l.w ? fw(l.w) + 'kg × ' : ''}${l.reps}回 × ${l.sets}セット`;
+const fw = w => String(Math.round(w * 100) / 100);
+const lastLog = e => (e.logs && e.logs.length ? e.logs[e.logs.length - 1] : null);
+
+/* ===== 一覧 ===== */
+function vList() {
+  const q = ui.q.trim().toLowerCase();
+  let h = `<div class="title">種目</div>
+  <div class="chips"><button class="chip ${ui.part === 'all' ? 'on' : ''}" data-act="part" data-p="all">すべて</button>${Object.entries(PARTS).map(([k, p]) => `<button class="chip ${ui.part === k ? 'on' : ''}" data-act="part" data-p="${k}">${p.n}</button>`).join('')}</div>`;
+  let any = false;
+  for (const [pk, p] of Object.entries(PARTS)) {
+    if (ui.part !== 'all' && ui.part !== pk) continue;
+    const list = S.exercises.filter(e => e.part === pk && canDo(e));
+    if (!list.length) continue;
+    any = true;
+    h += `<div class="part-h">${p.n}</div>`;
+    for (const [sk, sn] of Object.entries(p.subs)) {
+      const sub = list.filter(e => e.sub === sk);
+      if (!sub.length) continue;
+      h += `<div class="sub-h">${sn}</div>` + sub.map(row).join('');
+    }
+  }
+  if (!any) h += `<p class="muted" style="margin-top:20px">見つかりませんでした。</p>`;
+  h += `<button class="btn btn-primary block" style="margin-top:18px" data-act="new">＋ 種目を追加</button>`;
+  h += `<div class="card"><h2>バックアップ</h2><p class="small muted" style="margin:0 0 10px">記録・メモ・写真はこのスマホの中だけにあります。機種変更のときのために、ときどき書き出してください。入れた動画は大きいので、書き出しには入りません（元の動画はカメラロールに残しておいてください）。</p><div class="grid2"><button class="btn" data-act="backup">書き出し</button><button class="btn" data-act="importClick">読み込み</button></div></div>`;
+  h += `<p class="credit">お手本のアニメ：Blender で作成（人体は <a href="https://static.makehumancommunity.org/mpfb.html" target="_blank" rel="noopener">MakeHuman（MPFB）</a>）</p>`;
+  return h;
+}
+function row(e) {
+  const src = thumbSrc(e);
+  const memo = (e.memo || '').trim().split('\n')[0];
+  return `<button class="exrow" data-act="open" data-id="${e.id}">${src ? `<img class="thumb" src="${esc(src)}" alt="" loading="lazy">` : `<span class="thumb none">🏋️</span>`}<span class="t"><b>${esc(e.n)}</b><span class="small muted">${PARTS[e.part].subs[e.sub] || ''}</span>${lastLog(e) ? `<span class="last">前回 ${md(lastLog(e).date)}：${logText(lastLog(e))}</span>` : ''}${memo ? `<span class="memo">📝 ${esc(memo)}</span>` : ''}</span><span class="arrow">›</span></button>`;
+}
+
+/* ===== 種目のページ ===== */
+function vEx(e) {
+  let media;
+  if (e.photo) media = `<div class="demo mine"><img src="${esc(e.photo)}" alt="${esc(e.n)}の写真"></div>`;
+  else if (hasImg(e)) media = `<div class="demo vid"><video class="demo-v" src="demo/${e.id}.mp4" poster="demo/${e.id}.jpg" autoplay muted loop playsinline preload="auto" aria-label="${esc(e.n)}のお手本"></video><span class="lbl">お手本（赤＝効く筋肉）</span></div>`;
+  else media = `<div class="demo none"><span style="font-size:40px">📷</span><span class="small">「写真を変える」で、自分の写真やスクショを入れられます</span></div>`;
+  const yt = `https://www.youtube.com/results?search_query=${encodeURIComponent(e.n + ' やり方 フォーム')}`;
+  const l = lastLog(e);
+  const logs = (e.logs || []).slice().reverse();
+  const logRow = x => `<div class="log"><span><span class="small muted">${md(x.date)}</span><br><b>${logText(x)}</b></span><button class="badge" data-act="logDel" data-id="${e.id}" data-l="${x.id}">消す</button></div>`;
+  const stp = (name, label, val, mode) => `<div><div class="flabel" style="text-align:center">${label}</div><div class="stp"><button type="button" data-act="stp" data-f="${name}" data-d="-1">−</button><input name="${name}" inputmode="${mode}" value="${val}" aria-label="${label}"><button type="button" data-act="stp" data-f="${name}" data-d="1">＋</button></div></div>`;
+  return `<div class="top"><button class="btn" data-act="back">← 一覧</button><b>${esc(e.n)}</b></div>
+  <div class="slides" id="slides"><div class="slide">${media}</div><div class="slide" id="addSlide"><button class="addv" data-act="video" data-id="${e.id}"><span style="font-size:34px">🎬</span>参考の動画を入れる<span class="small">（スマホに保存した動画）</span></button></div></div>
+  <div class="dots" id="dots"></div>
+  <div class="grid3" style="margin-top:10px"><a class="btn btn-yt" href="${yt}" target="_blank" rel="noopener">▶ YouTube</a><button class="btn" data-act="video" data-id="${e.id}">🎬 動画</button><button class="btn" data-act="photo" data-id="${e.id}">📷 写真</button></div>
+  ${e.photo ? `<button class="btn block" style="margin-top:8px;min-height:44px;font-size:15px" data-act="photoReset" data-id="${e.id}">${hasImg(e) ? 'お手本のアニメに戻す' : '写真を外す'}</button>` : ''}
+  <h1 class="ex-name">${esc(e.n)}</h1>
+  <div class="card"><h2>📅 今日の記録</h2><form data-form="log" data-id="${e.id}">
+    <div class="field"><label>日付</label><input type="date" name="date" value="${today()}"></div>
+    <div class="grid2">${stp('sets', 'セット数', l ? l.sets : 3, 'numeric')}${stp('reps', '回数（1セット）', l ? l.reps : 10, 'numeric')}</div>
+    <div style="margin-top:10px">${stp('w', '重さ（kg）・自重なら0', l ? fw(l.w || 0) : 0, 'decimal')}</div>
+    <button class="btn btn-primary block" style="margin-top:12px">記録する</button></form>
+    ${logs.length ? `<div style="margin-top:12px">${logs.slice(0, 3).map(logRow).join('')}${logs.length > 3 ? `<details><summary>前の記録（${logs.length - 3}回分）</summary>${logs.slice(3).map(logRow).join('')}</details>` : ''}</div>` : '<p class="small muted" style="margin:10px 0 0">まだ記録がありません。</p>'}</div>
+  <div class="card"><h2>📝 自分のメモ（コツ）</h2><textarea class="memo" data-in="memo" data-id="${e.id}">${esc(e.memo || '')}</textarea><div class="saved" id="saved"></div></div>
+  <div class="grid2" style="margin-top:14px"><button class="btn" data-act="edit" data-id="${e.id}">編集する</button><button class="btn btn-danger" data-act="del" data-id="${e.id}">削除する</button></div>`;
+}
+function vForm(e) {
+  const x = e || { id: '', n: '', part: 'chest', sub: 'mid', pl: ['gym'], sets: 3, rmin: 8, rmax: 12, rest: 90, tips: [] };
+  const subOpts = p => Object.entries(PARTS[p].subs).map(([k, n]) => `<option value="${k}" ${x.sub === k ? 'selected' : ''}>${n}</option>`).join('');
+  return `<div class="top"><button class="btn" data-act="back">← やめる</button><b>${e ? '種目を編集' : '種目を追加'}</b></div>
+  <form data-form="save"><input type="hidden" name="id" value="${esc(x.id)}">
+  <div class="field"><label>種目の名前</label><input name="n" required maxlength="40" value="${esc(x.n)}" placeholder="例：チェストプレス（マシン）"></div>
+  <div class="grid2"><div class="field"><label>部位</label><select name="part" data-chg="partSel">${Object.entries(PARTS).map(([k, p]) => `<option value="${k}" ${x.part === k ? 'selected' : ''}>${p.n}</option>`).join('')}</select></div>
+  <div class="field"><label>細かい部位</label><select name="sub" id="subSel">${subOpts(x.part)}</select></div></div>
+  <div class="field"><label>休憩（秒）</label><input name="rest" inputmode="numeric" value="${x.rest}"></div>
+
+  <button class="btn btn-primary block" style="margin-top:12px">保存する</button></form>`;
+}
+
+/* ===== メモ（話題ごと。1行目が題名） ===== */
+const noteById = id => (S.notes || []).find(n => n.id === id);
+const noteTitle = n => (n.body || '').trim().split('\n')[0].trim() || '新しいメモ';
+const noteSub = n => (n.body || '').trim().split('\n').slice(1).map(x => x.trim()).find(Boolean) || '';
+function noteDate(ms) {
+  const d = new Date(ms), now = new Date();
+  if (d.toDateString() === now.toDateString()) return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+  return d.getFullYear() === now.getFullYear() ? `${d.getMonth() + 1}/${d.getDate()}` : `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
+}
+function dropEmptyNotes() {
+  const before = (S.notes || []).length;
+  S.notes = (S.notes || []).filter(n => (n.body || '').trim());
+  if (S.notes.length !== before) save();
+}
+function vNotes() {
+  const q = (ui.nq || '').trim().toLowerCase();
+  const list = S.notes.slice().sort((a, b) => b.updated - a.updated).filter(n => !q || (n.body || '').toLowerCase().includes(q));
+  return `<div class="title">メモ</div>
+  <input class="search" type="search" placeholder="メモをさがす" value="${esc(ui.nq || '')}" data-in="nq" enterkeyhint="search">
+  <button class="btn btn-primary block" style="margin-bottom:12px" data-act="noteNew">＋ 新しいメモ</button>
+  ${list.length ? list.map(n => `<button class="note" data-act="noteOpen" data-id="${n.id}"><b>${esc(noteTitle(n))}</b><span class="sub">${noteDate(n.updated)}　${esc(noteSub(n)) || '<span class="muted">本文なし</span>'}</span></button>`).join('')
+    : `<p class="muted" style="text-align:center;margin-top:30px">${q ? '見つかりませんでした。' : 'まだメモがありません。<br>「＋ 新しいメモ」で、話題ごとに書けます。<br><span class="small">1行目が、そのメモの題名になります。</span>'}</p>`}
+  <p class="small muted" style="text-align:center;margin-top:16px">${S.notes.length}件のメモ</p>`;
+}
+function vNote(n) {
+  return `<div class="top"><button class="btn" data-act="toNotes">← メモ</button><b></b><button class="btn" data-act="noteDel" data-id="${n.id}" aria-label="このメモを消す">🗑</button></div>
+  <div class="note-date">${new Date(n.updated).toLocaleString('ja-JP', { month: 'long', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit' })}<span id="saved" style="margin-left:8px"></span></div>
+  <textarea class="note-ed" id="noteEd" data-in="note" data-id="${n.id}" placeholder="1行目が題名になります">${esc(n.body || '')}</textarea>`;
+}
+
+/* ===== 画面の切りかえ（#ex/種目 のように住所で覚えるので、スマホの「戻る」も使える） ===== */
+function route() { const m = location.hash.match(/^#(ex|edit|new|notes|note)(?:\/(.+))?$/); return m ? { v: m[1], id: m[2] ? decodeURIComponent(m[2]) : null } : { v: 'list' }; }
+function render() {
+  const r = route(), app = $('#app');
+  if (!Array.isArray(S.notes)) S.notes = [];
+  if (r.v !== 'note') dropEmptyNotes();
+  const tab = r.v === 'list' ? 'ex' : r.v === 'notes' ? 'notes' : '';
+  document.body.classList.toggle('tabs', !!tab);
+  const bar = $('#tabbar'); if (bar) bar.innerHTML = tab ? `<a href="#" class="${tab === 'ex' ? 'on' : ''}" data-act="tab" data-t=""><span>🏋️</span>種目</a><a href="#notes" class="${tab === 'notes' ? 'on' : ''}" data-act="tab" data-t="notes"><span>📝</span>メモ</a>` : '';
+  if (bar) bar.style.display = tab ? '' : 'none';
+  if (r.v === 'notes') { app.innerHTML = vNotes(); window.scrollTo(0, 0); return; }
+  if (r.v === 'note') { const n = noteById(r.id); if (!n) { location.hash = '#notes'; return; } app.innerHTML = vNote(n); window.scrollTo(0, 0); return; }
+  vUrls.forEach(u => URL.revokeObjectURL(u)); vUrls = [];
+  if (r.v === 'ex' && exById(r.id)) { app.innerHTML = vEx(exById(r.id)); fillVideos(r.id); }
+  else if (r.v === 'edit' && exById(r.id)) app.innerHTML = vForm(exById(r.id));
+  else if (r.v === 'new') app.innerHTML = vForm(null);
+  else { app.innerHTML = vList(); requestAnimationFrame(() => window.scrollTo(0, ui.listScroll)); return; }
+  window.scrollTo(0, 0);
+}
+// 入れた動画を、写真のとなりにスライドで並べる
+async function fillVideos(exId) {
+  let vs = [];
+  try { vs = await VDB.list(exId); } catch { /* 動画の箱が使えないブラウザ */ }
+  const box = $('#slides'), add = $('#addSlide'); if (!box || route().id !== exId) return;
+  vs.sort((a, b) => a.added - b.added).forEach(v => {
+    const u = URL.createObjectURL(v.blob); vUrls.push(u);
+    const d = document.createElement('div'); d.className = 'slide';
+    d.innerHTML = `<video src="${u}#t=0.1" controls playsinline preload="metadata"></video><span class="vname">${esc(v.name || '動画')}</span><button class="vdel" data-act="vDel" data-v="${v.id}" aria-label="この動画を消す">🗑</button>`;
+    box.insertBefore(d, add);
+  });
+  dots();
+  box.addEventListener('scroll', dots, { passive: true });
+}
+function dots() {
+  const box = $('#slides'), el = $('#dots'); if (!box || !el) return;
+  const n = box.children.length, i = Math.round(box.scrollLeft / Math.max(1, box.clientWidth));
+  el.innerHTML = n > 1 ? Array.from({ length: n }, (_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('') : '';
+  // 見えなくなった動画は止める
+  [...box.querySelectorAll('video')].forEach(v => {
+    const s = v.closest('.slide'), shown = [...box.children].indexOf(s) === i;
+    if (!shown && !v.paused) v.pause();
+    if (shown && v.classList.contains('demo-v') && v.paused) v.play().catch(() => {}); // お手本は、見えたらまた動かす
+  });
+}
+function go(hash) { if (route().v === 'list') ui.listScroll = window.scrollY; location.hash = hash; }
+window.addEventListener('hashchange', render);
+
+/* ===== 写真を小さくして保存 ===== */
+let photoFor = null;
+function shrink(file, max = 900) {
+  return new Promise((ok, ng) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.8)); };
+    im.onerror = () => { URL.revokeObjectURL(url); ng(new Error('読めない')); };
+    im.src = url;
+  });
+}
+$('#photoFile').addEventListener('change', async ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; const e = exById(photoFor); if (!f || !e) return;
+  try { const old = e.photo; e.photo = await shrink(f); if (!save()) { e.photo = old; return; } render(); toast('写真を入れました'); } catch { alert('この写真は読み込めませんでした。'); }
+});
+
+let videoFor = null;
+$('#videoFile').addEventListener('change', async ev => {
+  const files = [...ev.target.files]; ev.target.value = ''; const id = videoFor; if (!files.length || !exById(id)) return;
+  toast('動画を入れています…', 4000);
+  try {
+    for (const f of files) {
+      const blob = new Blob([await f.arrayBuffer()], { type: f.type || 'video/mp4' }); // iPhone で File のままだと保存に失敗することがあるので、中身をコピーして入れる
+      await VDB.put({ id: uid(), exId: id, blob, name: f.name, added: Date.now() });
+    }
+    render(); toast(`動画を${files.length}本入れました。横にスライドして見られます`, 2600);
+  } catch { alert('動画を入れられませんでした。スマホの空き容量が足りないかもしれません。'); }
+});
+
+/* ===== 操作 ===== */
+const A = {
+  tab: d => { if (route().v === 'list') ui.listScroll = window.scrollY; location.hash = d.t ? '#' + d.t : ''; if (!d.t) history.replaceState(null, '', location.pathname); render(); },
+  noteNew: () => { const n = { id: uid(), body: '', created: Date.now(), updated: Date.now() }; S.notes.push(n); location.hash = '#note/' + n.id; setTimeout(() => { const t = $('#noteEd'); if (t) t.focus(); }, 60); },
+  noteOpen: d => { location.hash = '#note/' + d.id; },
+  toNotes: () => { location.hash = '#notes'; },
+  noteDel: d => { const n = noteById(d.id); if (!n) return; if ((n.body || '').trim() && !confirm(`「${noteTitle(n)}」を消しますか？`)) return; S.notes = S.notes.filter(x => x.id !== d.id); save(); toast('メモを消しました'); location.hash = '#notes'; },
+  part: d => { ui.part = d.p; ui.listScroll = 0; render(); },
+  open: d => go('#ex/' + encodeURIComponent(d.id)),
+  back: () => { if (history.length > 1) history.back(); else location.hash = ''; },
+  new: () => go('#new'),
+  edit: d => go('#edit/' + encodeURIComponent(d.id)),
+  del: d => { const e = exById(d.id); if (!e || !confirm(`「${e.n}」を削除しますか？（記録とメモも消えます）`)) return; S.exercises = S.exercises.filter(x => x.id !== e.id); save(); VDB.list(e.id).then(vs => vs.forEach(v => VDB.del(v.id))).catch(() => {}); location.hash = ''; },
+  photo: d => { photoFor = d.id; $('#photoFile').click(); },
+  video: d => { videoFor = d.id; $('#videoFile').click(); },
+  vDel: async d => { if (!confirm('この動画を消しますか？')) return; await VDB.del(d.v).catch(() => {}); render(); },
+  stp: (d, el) => { const inp = el.parentElement.querySelector('input'); const step = 1; inp.value = fw(Math.max(0, num(inp.value, 0) + (+d.d) * step)); },
+  logDel: d => { const e = exById(d.id); if (!e || !confirm('この記録を消しますか？')) return; e.logs = (e.logs || []).filter(x => x.id !== d.l); save(); render(); },
+  photoReset: d => { const e = exById(d.id); if (!e) return; delete e.photo; save(); render(); },
+  backup: async () => {
+    const name = `kintore-backup-${today()}.json`, blob = new Blob([JSON.stringify(S)], { type: 'application/json' });
+    const done = () => { S.lastBackup = Date.now(); save(); toast('書き出しました'); };
+    try { const file = new File([blob], name, { type: 'application/json' }); if ('ontouchstart' in window && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return done(); } } catch (err) { if (err && err.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); done();
+  },
+  importClick: () => $('#importFile').click(),
+};
+let memoTimer = null;
+const INPUT = {
+  nq: el => { ui.nq = el.value; const pos = el.selectionStart; render(); const s = $('.search'); if (s) { s.focus(); s.setSelectionRange(pos, pos); } },
+  note: el => { const n = noteById(el.dataset.id); if (!n) return; n.body = el.value; n.updated = Date.now(); clearTimeout(memoTimer); memoTimer = setTimeout(() => { if (save()) { const s = $('#saved'); if (s) { s.textContent = '✓ 保存'; setTimeout(() => { s.textContent = ''; }, 1200); } } }, 400); },
+  q: el => { ui.q = el.value; const pos = el.selectionStart; render(); const s = $('.search'); if (s) { s.focus(); s.setSelectionRange(pos, pos); } },
+  memo: el => { const e = exById(el.dataset.id); if (!e) return; e.memo = el.value; clearTimeout(memoTimer); memoTimer = setTimeout(() => { if (save()) { const s = $('#saved'); if (s) { s.textContent = '✓ 保存しました'; setTimeout(() => { s.textContent = ''; }, 1500); } } }, 400); },
+};
+const CHG = {
+  onlyMine: el => { ui.onlyMine = el.checked; render(); },
+  place: el => { S.place = el.value; save(); render(); },
+  partSel: el => { $('#subSel').innerHTML = Object.entries(PARTS[el.value].subs).map(([k, n]) => `<option value="${k}">${n}</option>`).join(''); },
+};
+const FORMS = {
+  log: (f, form) => {
+    const e = exById(form.dataset.id); if (!e) return;
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(f.get('date')) ? f.get('date') : today();
+    const sets = Math.round(num(f.get('sets'), 0)), reps = Math.round(num(f.get('reps'), 0)), w = Math.max(0, num(f.get('w'), 0));
+    if (sets < 1 || reps < 1) return toast('セット数と回数を入れてください');
+    e.logs = e.logs || [];
+    e.logs.push({ id: uid(), date, sets, reps, w });
+    e.logs.sort((a, b) => a.date.localeCompare(b.date));
+    save(); render(); toast('記録しました 💪');
+  },
+  save: f => {
+    const n = String(f.get('n') || '').trim(); if (!n) return toast('名前を入れてください');
+    const pl = ['gym'];
+    const data = { n, part: f.get('part'), sub: f.get('sub'), pl, rest: Math.max(10, Math.round(num(f.get('rest'), 90))) };
+    let id = f.get('id');
+    if (id) Object.assign(exById(id), data); else { id = 'my-' + uid(); S.exercises.push({ id, step: 2.5, bw: false, unit: '回', ...data }); }
+    save(); toast('保存しました'); location.replace('#ex/' + encodeURIComponent(id));
+  },
+};
+document.addEventListener('click', ev => { const el = ev.target.closest('[data-act]'); if (!el) return; const f = A[el.dataset.act]; if (f) { ev.preventDefault(); f(el.dataset, el); } });
+document.addEventListener('input', ev => { const el = ev.target.closest('[data-in]'); if (el && INPUT[el.dataset.in]) INPUT[el.dataset.in](el); });
+document.addEventListener('change', ev => { const el = ev.target.closest('[data-chg]'); if (el && CHG[el.dataset.chg]) CHG[el.dataset.chg](el); });
+document.addEventListener('submit', ev => { const f = ev.target.closest('form[data-form]'); if (!f) return; ev.preventDefault(); FORMS[f.dataset.form](new FormData(f), f); });
+$('#importFile').addEventListener('change', async ev => {
+  const file = ev.target.files[0]; ev.target.value = ''; if (!file) return;
+  try { const o = JSON.parse(await file.text()); if (!o || !Array.isArray(o.exercises)) throw 0; if (!confirm('バックアップを読み込みます。今のメモと写真は置きかわります。いいですか？')) return; S = migrate(o); save(); location.hash = ''; render(); toast('読み込みました'); }
+  catch { alert('読み込めませんでした。このアプリで書き出したファイルを選んでください。'); }
+});
+render();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
